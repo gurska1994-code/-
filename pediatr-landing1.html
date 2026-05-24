@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Педіатр онлайн — консультація</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf8f3;
+    --warm: #f5ede0;
+    --sage: #7a9e87;
+    --sage-dark: #4e7260;
+    --text: #2c2c2c;
+    --muted: #8a8070;
+    --accent: #d4956a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 20px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(253,248,243,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(122,158,135,0.15);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--sage-dark);
+    letter-spacing: 0.02em;
+  }
+  .nav-cta {
+    background: var(--sage);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: background 0.25s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--sage-dark); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 80px 80px;
+  }
+  .tag {
+    display: inline-block;
+    background: rgba(122,158,135,0.15);
+    color: var(--sage-dark);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 40px;
+    margin-bottom: 32px;
+    width: fit-content;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 4vw, 4.2rem);
+    font-weight: 300;
+    line-height: 1.12;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  h1 em { color: var(--sage-dark); font-style: italic; }
+  .hero-desc {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 400px;
+    margin-bottom: 48px;
+  }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--sage-dark);
+    color: white;
+    border: none;
+    padding: 16px 36px;
+    border-radius: 50px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.04em;
+  }
+  .btn-primary:hover { background: var(--sage); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(78,114,96,0.25); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--sage-dark);
+    border: 1.5px solid var(--sage);
+    padding: 16px 36px;
+    border-radius: 50px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-secondary:hover { background: rgba(122,158,135,0.08); }
+
+  .hero-right {
+    position: relative;
+    background: linear-gradient(135deg, #e8f0e9 0%, #d5e8db 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-img-placeholder {
+    width: 320px;
+    height: 420px;
+    border-radius: 160px 160px 20px 20px;
+    background: linear-gradient(180deg, rgba(122,158,135,0.3) 0%, rgba(78,114,96,0.4) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(78,114,96,0.2);
+  }
+  .photo-hint {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--sage-dark);
+    text-align: center;
+    opacity: 0.7;
+  }
+  .blob1 {
+    position: absolute; width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(212,149,106,0.12);
+    top: -80px; right: -80px;
+  }
+  .blob2 {
+    position: absolute; width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(122,158,135,0.15);
+    bottom: 40px; left: -60px;
+  }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 60px 80px;
+    gap: 2px;
+    background: var(--warm);
+  }
+  .stat-item {
+    padding: 40px;
+    text-align: center;
+    border-right: 1px solid rgba(122,158,135,0.2);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: var(--sage-dark);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label { font-size: 0.85rem; color: var(--muted); font-weight: 300; letter-spacing: 0.05em; }
+
+  /* SERVICES */
+  .section { padding: 100px 80px; }
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 60px;
+    max-width: 500px;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .service-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px 32px;
+    border: 1px solid rgba(122,158,135,0.12);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--sage), var(--accent));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { box-shadow: 0 16px 48px rgba(0,0,0,0.08); transform: translateY(-4px); }
+  .service-icon {
+    width: 48px; height: 48px;
+    background: rgba(122,158,135,0.12);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 24px;
+  }
+  .service-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .service-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+  .service-price {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--sage-dark);
+  }
+  .service-price span { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+
+  /* HOW IT WORKS */
+  .how-section {
+    padding: 100px 80px;
+    background: var(--warm);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    margin-top: 60px;
+  }
+  .step { position: relative; }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(122,158,135,0.2);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .step-title { font-size: 1rem; font-weight: 500; margin-bottom: 10px; }
+  .step-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+  /* TESTIMONIALS */
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .review-card {
+    background: white;
+    padding: 36px;
+    border-radius: 20px;
+    border: 1px solid rgba(122,158,135,0.12);
+  }
+  .review-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 16px; }
+  .review-text { font-size: 0.93rem; line-height: 1.75; color: #555; margin-bottom: 24px; font-style: italic; }
+  .review-author { font-size: 0.85rem; font-weight: 500; color: var(--sage-dark); }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 100px 80px;
+    text-align: center;
+    background: linear-gradient(135deg, var(--sage-dark) 0%, #3a5e4a 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    top: -200px; right: -100px;
+  }
+  .cta-section h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    font-weight: 300;
+    color: white;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+  .cta-section p { color: rgba(255,255,255,0.65); font-size: 1rem; margin-bottom: 48px; font-weight: 300; }
+  .btn-white {
+    background: white;
+    color: var(--sage-dark);
+    border: none;
+    padding: 18px 48px;
+    border-radius: 50px;
+    font-family: 'Jost', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+  }
+  .btn-white:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(122,158,135,0.15);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .social-links { display: flex; gap: 24px; }
+  .social-links a { color: var(--sage); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+  .social-links a:hover { color: var(--sage-dark); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(44,44,44,0.5);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 56px;
+    width: 90%; max-width: 480px;
+    position: relative;
+    animation: slideUp 0.35s ease;
+  }
+  @keyframes slideUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+  .modal-close {
+    position: absolute; top: 20px; right: 24px;
+    background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted);
+  }
+  .modal h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 32px; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid rgba(122,158,135,0.25);
+    border-radius: 12px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.92rem;
+    background: white;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--sage); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .modal .btn-primary { width: 100%; margin-top: 8px; padding: 16px; font-size: 0.95rem; }
+
+  /* ANIMATIONS */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 40px 24px; }
+    .hero-right { min-height: 300px; }
+    .stats { grid-template-columns: 1fr; padding: 40px 24px; }
+    .stat-item { border-right: none; border-bottom: 1px solid rgba(122,158,135,0.2); }
+    .section, .how-section, .cta-section { padding: 60px 24px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 20px; text-align: center; padding: 32px 24px; }
+    .modal { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Др. [Ваше Ім'я]</div>
+  <button class="nav-cta" onclick="openModal()">Записатись</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="tag">🩺 Педіатр · Онлайн-консультації</span>
+    <h1>Здоров'я вашої<br>дитини — <em>поруч</em>,<br>де б ви не були</h1>
+    <p class="hero-desc">Консультую батьків онлайн: питання росту, харчування, хвороб і розвитку. Без черг і зайвих переживань — просто зв'яжіться зі мною.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openModal()">Записатись на консультацію</button>
+      <button class="btn-secondary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Послуги та ціни</button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="blob1"></div>
+    <div class="blob2"></div>
+    <div class="hero-img-placeholder">
+      <!-- Замініть на ваше фото -->
+      <p class="photo-hint">📷<br>Ваше фото тут</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item fade-in">
+    <div class="stat-num">7+</div>
+    <div class="stat-label">років практики</div>
+  </div>
+  <div class="stat-item fade-in">
+    <div class="stat-num">500+</div>
+    <div class="stat-label">задоволених родин</div>
+  </div>
+  <div class="stat-item fade-in">
+    <div class="stat-num">24г</div>
+    <div class="stat-label">відповідь у Telegram</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <p class="section-label">Мої послуги</p>
+  <h2 class="section-title">Що я можу для вас зробити</h2>
+  <div class="services-grid">
+    <div class="service-card fade-in">
+      <div class="service-icon">💬</div>
+      <div class="service-title">Онлайн-консультація</div>
+      <p class="service-desc">30 хвилин у Zoom або Telegram. Розбираємо ваш запит, даю чіткі рекомендації та відповідаю на всі питання.</p>
+      <div class="service-price">500 грн <span>/ 30 хв</span></div>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">📋</div>
+      <div class="service-title">Розбір аналізів</div>
+      <p class="service-desc">Надсилаєте результати — я пояснюю зрозумілою мовою, що означають показники і що робити далі.</p>
+      <div class="service-price">300 грн <span>/ розбір</span></div>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">🥣</div>
+      <div class="service-title">Гайд з прикорму</div>
+      <p class="service-desc">PDF-гайд "Прикорм по місяцях" — що, коли і як вводити. Раз купили — користуєтесь завжди.</p>
+      <div class="service-price">199 грн <span>/ PDF</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <p class="section-label">Як це працює</p>
+  <h2 class="section-title">Просто і без зайвих кроків</h2>
+  <div class="steps">
+    <div class="step fade-in">
+      <div class="step-num">01</div>
+      <div class="step-title">Залишаєте заявку</div>
+      <p class="step-desc">Заповнюєте форму нижче або пишете в Telegram. Вказуєте зручний час.</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-num">02</div>
+      <div class="step-title">Підтвердження</div>
+      <p class="step-desc">Я підтверджую час і надсилаю посилання на зустріч або реквізити для оплати.</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-num">03</div>
+      <div class="step-title">Консультація</div>
+      <p class="step-desc">Зустрічаємось у відео або текстовому форматі. Розбираємо ваш запит детально.</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-num">04</div>
+      <div class="step-title">Рекомендації</div>
+      <p class="step-desc">Отримуєте письмові рекомендації та відповіді на питання, що виникнуть протягом дня.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section">
+  <p class="section-label">Відгуки батьків</p>
+  <h2 class="section-title">Що кажуть після консультації</h2>
+  <div class="reviews-grid">
+    <div class="review-card fade-in">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Нарешті лікар, який пояснює зрозумілою мовою! Зателефонувала з питанням про температуру у малюка — все чітко розклала по поличках, заспокоїла і дала конкретний план."</p>
+      <div class="review-author">Олена М., мама 1.5-річного Матвія</div>
+    </div>
+    <div class="review-card fade-in">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Гайд з прикорму — це просто скарб. Все структуровано, з таблицями і прикладами. Зекономила купу часу на пошуки інформації в інтернеті."</p>
+      <div class="review-author">Наталія К., мама 6-місячної Соні</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Готові поставити питання?</h2>
+  <p>Запишіться на консультацію — відповідь на ваш запит вже сьогодні</p>
+  <button class="btn-white" onclick="openModal()">Записатись зараз</button>
+</section>
+
+<footer>
+  <div class="logo">Др. [Ваше Ім'я], педіатр</div>
+  <div class="social-links">
+    <a href="#">Instagram</a>
+    <a href="#">Telegram</a>
+    <a href="#">TikTok</a>
+  </div>
+  <div>© 2026</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Записатись на консультацію</h3>
+    <p>Я зв'яжусь з вами протягом кількох годин для підтвердження</p>
+    <div class="form-group">
+      <label>Ваше ім'я</label>
+      <input type="text" placeholder="Марія">
+    </div>
+    <div class="form-group">
+      <label>Telegram або телефон</label>
+      <input type="text" placeholder="@username або +380...">
+    </div>
+    <div class="form-group">
+      <label>Послуга</label>
+      <select>
+        <option>Онлайн-консультація — 500 грн</option>
+        <option>Розбір аналізів — 300 грн</option>
+        <option>Гайд з прикорму — 199 грн</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Ваш запит (коротко)</label>
+      <textarea placeholder="Дитині 8 місяців, питання щодо..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="submitForm()">Надіслати заявку</button>
+  </div>
+</div>
+
+<script>
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  function submitForm() {
+    alert('Дякуємо! Я зв\'яжусь з вами найближчим часом 💚');
+    closeModal();
+  }
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
